@@ -14,7 +14,7 @@
             @foreach ($categories as $c)
                 <option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ $c->name }}</option>
             @endforeach
-        </select>
+        </select> 
     </div>
     <div class="col-md-3">
         <select name="type" class="form-select">
