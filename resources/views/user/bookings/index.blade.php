@@ -7,95 +7,257 @@
     $items = $bookings ?? collect();
 @endphp
 
-<div class="min-h-screen bg-neutral-950 text-neutral-100 py-8 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto">
-        <div class="mb-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+<style>
+    .dark-booking-wrap {
+        background: #0d0f12;
+        color: #f3f4f6;
+        min-height: 78vh;
+        padding: 32px 24px;
+        border-radius: 18px;
+    }
+    .dark-booking-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+    .dark-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .dark-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #e5e7eb;
+        background: #1b1f26;
+        border: 1px solid #2e3440;
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+    .dark-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 6px 0;
+    }
+    .dark-subtitle {
+        font-size: 14px;
+        color: #9ca3af;
+        margin: 0;
+    }
+    .btn-light-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: #111317;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 18px;
+        border-radius: 12px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-light-pill:hover {
+        background: #e5e7eb;
+        color: #111317;
+    }
+    .dark-card {
+        background: #15181e;
+        border: 1px solid #262b35;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    .dark-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+    .dark-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    .dark-table th {
+        background: #101318;
+        color: #9ca3af;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-align: left;
+        padding: 14px 18px;
+        border-bottom: 1px solid #262b35;
+    }
+    .dark-table td {
+        padding: 16px 18px;
+        color: #e5e7eb;
+        border-bottom: 1px solid #20242d;
+        vertical-align: middle;
+    }
+    .dark-table tr:last-child td {
+        border-bottom: none;
+    }
+    .dark-table tr:hover td {
+        background: #1a1e26;
+    }
+    .pet-main {
+        font-weight: 600;
+        color: #ffffff;
+    }
+    .pet-sub {
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+    .price-text {
+        font-weight: 600;
+        color: #ffffff;
+        white-space: nowrap;
+    }
+    .status-chip {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #222731;
+        color: #f3f4f6;
+        border: 1px solid #343b49;
+    }
+    .status-approved {
+        background: #132a22;
+        color: #6ee7b7;
+        border-color: #1f4d3d;
+    }
+    .status-cancelled {
+        background: #2e1518;
+        color: #fca5a5;
+        border-color: #572329;
+    }
+    .action-group {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .btn-dark-sm {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        background: #20252f;
+        color: #f9fafb;
+        border: 1px solid #323947;
+        cursor: pointer;
+    }
+    .btn-dark-sm:hover {
+        background: #2c3340;
+        color: #ffffff;
+    }
+    .btn-danger-sm {
+        padding: 6px 12px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #2c1417;
+        color: #fca5a5;
+        border: 1px solid #532228;
+        cursor: pointer;
+    }
+    .btn-danger-sm:hover {
+        background: #3d1a1f;
+    }
+    .empty-box {
+        text-align: center;
+        padding: 48px 20px;
+        color: #9ca3af;
+        font-size: 14px;
+    }
+</style>
+
+<div class="dark-booking-wrap">
+    <div class="dark-booking-inner">
+        <div class="dark-header">
             <div>
-                <span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 mb-2">
-                    Riwayat &amp; Status
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">Reservasi Saya</h1>
-                <p class="text-sm text-neutral-400 mt-1">Kelola jadwal penitipan hewan peliharaan yang sudah kamu ajukan.</p>
+                <span class="dark-badge">Riwayat &amp; Status</span>
+                <h1 class="dark-title">Reservasi Saya</h1>
+                <p class="dark-subtitle">Kelola jadwal penitipan hewan peliharaan yang sudah kamu ajukan.</p>
             </div>
 
             @if (\Illuminate\Support\Facades\Route::has('user.bookings.create'))
-                <a href="{{ route('user.bookings.create') }}"
-                   class="rounded-xl bg-white hover:bg-neutral-200 text-neutral-950 px-4 py-2.5 text-sm font-semibold transition shrink-0">
-                    + Buat Reservasi
-                </a>
+                <a href="{{ route('user.bookings.create') }}" class="btn-light-pill">+ Buat Reservasi</a>
             @endif
         </div>
 
-        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-neutral-950 text-neutral-400 text-xs uppercase border-b border-neutral-800">
+        <div class="dark-card">
+            <div class="dark-table-wrap">
+                <table class="dark-table">
+                    <thead>
                         <tr>
-                            <th class="py-3.5 px-6 font-medium">Hewan</th>
-                            <th class="py-3.5 px-6 font-medium">Layanan</th>
-                            <th class="py-3.5 px-6 font-medium">Jadwal</th>
-                            <th class="py-3.5 px-6 font-medium">Total Biaya</th>
-                            <th class="py-3.5 px-6 font-medium">Status</th>
-                            <th class="py-3.5 px-6 font-medium text-right">Aksi</th>
+                            <th>Hewan</th>
+                            <th>Layanan</th>
+                            <th>Jadwal</th>
+                            <th>Total Biaya</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-neutral-800">
+                    <tbody>
                         @forelse ($items as $booking)
                             @php
                                 $status = strtolower((string) ($booking->status ?? 'pending'));
+                                $checkIn = $booking->check_in_date ?? ($booking->start_date ?? '-');
+                                $checkOut = $booking->check_out_date ?? ($booking->end_date ?? null);
+                                $total = (float) ($booking->total_price ?? ($booking->price ?? 0));
                             @endphp
-                            <tr class="hover:bg-neutral-800/50 transition">
-                                <td class="py-4 px-6">
-                                    <div class="font-medium text-white">
-                                        {{ $booking->pet_name ?? ($booking->animal_name ?? 'Hewan') }}
-                                    </div>
+                            <tr>
+                                <td>
+                                    <div class="pet-main">{{ $booking->pet_name ?? ($booking->animal_name ?? 'Hewan') }}</div>
                                     @if (!empty($booking->pet_type))
-                                        <div class="text-xs text-neutral-400">{{ $booking->pet_type }}</div>
+                                        <div class="pet-sub">{{ $booking->pet_type }}</div>
                                     @endif
                                 </td>
-                                <td class="py-4 px-6 text-neutral-300">
-                                    {{ $booking->service->name ?? ($booking->service_name ?? 'Layanan') }}
-                                </td>
-                                <td class="py-4 px-6 text-neutral-300 text-xs sm:text-sm">
-                                    {{ $booking->check_in_date ?? ($booking->start_date ?? '-') }}
-                                    @if (!empty($booking->check_out_date ?? ($booking->end_date ?? null)))
-                                        <span class="text-neutral-500">s/d</span> {{ $booking->check_out_date ?? $booking->end_date }}
+                                <td>{{ $booking->service->name ?? ($booking->service_name ?? 'Layanan') }}</td>
+                                <td style="color: #d1d5db;">
+                                    {{ $checkIn }}
+                                    @if (!empty($checkOut))
+                                        <span style="color: #6b7280;">s/d</span> {{ $checkOut }}
                                     @endif
                                 </td>
-                                <td class="py-4 px-6 font-medium text-white">
-                                    Rp {{ number_format((float) ($booking->total_price ?? ($booking->price ?? 0)), 0, ',', '.') }}
+                                <td class="price-text">Rp {{ number_format($total, 0, ',', '.') }}</td>
+                                <td>
+                                    @if (in_array($status, ['approved', 'confirmed', 'active', 'checked_in', 'completed', 'done']))
+                                        <span class="status-chip status-approved">{{ ucfirst(str_replace('_', ' ', $status)) }}</span>
+                                    @elseif (in_array($status, ['cancelled', 'canceled', 'rejected']))
+                                        <span class="status-chip status-cancelled">{{ ucfirst($status) }}</span>
+                                    @else
+                                        <span class="status-chip">{{ ucfirst($status) }}</span>
+                                    @endif
                                 </td>
-                                <td class="py-4 px-6">
-                                    <span class="inline-flex rounded-full bg-neutral-800 border border-neutral-700 text-neutral-200 px-3 py-1 text-xs font-medium">
-                                        {{ ucfirst(str_replace('_', ' ', $status)) }}
-                                    </span>
-                                </td>
-                                <td class="py-4 px-6 text-right">
-                                    <div class="inline-flex items-center justify-end gap-2">
+                                <td style="text-align: right;">
+                                    <div class="action-group">
                                         @if (\Illuminate\Support\Facades\Route::has('user.bookings.show'))
-                                            <a href="{{ route('user.bookings.show', $booking) }}"
-                                               class="rounded-lg border border-neutral-700 bg-neutral-950 hover:bg-neutral-800 px-3 py-1.5 text-xs font-medium text-neutral-200 transition">
-                                                Detail
-                                            </a>
+                                            <a href="{{ route('user.bookings.show', $booking) }}" class="btn-dark-sm">Detail</a>
                                         @endif
 
                                         @if (\Illuminate\Support\Facades\Route::has('user.bookings.edit'))
-                                            <a href="{{ route('user.bookings.edit', $booking) }}"
-                                               class="rounded-lg bg-neutral-800 hover:bg-neutral-700 px-3 py-1.5 text-xs font-medium text-white transition">
-                                                Edit
-                                            </a>
+                                            <a href="{{ route('user.bookings.edit', $booking) }}" class="btn-dark-sm">Edit</a>
                                         @endif
 
                                         @if (\Illuminate\Support\Facades\Route::has('user.bookings.destroy'))
                                             <form method="POST" action="{{ route('user.bookings.destroy', $booking) }}"
                                                   onsubmit="return confirm('Yakin ingin membatalkan atau menghapus reservasi ini?');"
-                                                  class="inline">
+                                                  style="display: inline; margin: 0;">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit"
-                                                        class="rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800/60 text-red-200 px-3 py-1.5 text-xs font-medium transition cursor-pointer">
-                                                    Batal
-                                                </button>
+                                                <button type="submit" class="btn-danger-sm">Batal</button>
                                             </form>
                                         @endif
                                     </div>
@@ -103,8 +265,8 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 px-6 text-center text-sm text-neutral-400">
-                                    Belum ada data reservasi. Klik <strong class="text-white">+ Buat Reservasi</strong> untuk mulai memesan.
+                                <td colspan="6" class="empty-box">
+                                    Belum ada data reservasi. Klik <strong>+ Buat Reservasi</strong> untuk mulai memesan.
                                 </td>
                             </tr>
                         @endforelse

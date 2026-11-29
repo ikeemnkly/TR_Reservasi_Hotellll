@@ -1,176 +1,262 @@
-
 @extends('layouts.app')
 
-@section('title', 'Katalog Layanan')
+@section('title', 'Daftar Layanan')
 
 @section('content')
-    <div class="container-fluid px-0">
+@php
+    $serviceList = $services ?? collect();
+    $categoryList = $categories ?? collect();
+@endphp
 
-        {{-- Judul Halaman --}}
-        <div class="mb-4">
-            <h1 class="h3 fw-bold text-dark mb-2">Katalog Layanan</h1>
-            <p class="text-secondary mb-0">
-                Lihat dan pilih layanan yang tersedia di PetCare.
-            </p>
-        </div>
+<style>
+    .dark-srv-wrap {
+        background: #0d0f12;
+        color: #f3f4f6;
+        min-height: 78vh;
+        padding: 32px 24px;
+        border-radius: 18px;
+    }
+    .dark-srv-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+    .dark-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #e5e7eb;
+        background: #1b1f26;
+        border: 1px solid #2e3440;
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+    .dark-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 6px 0;
+    }
+    .dark-subtitle {
+        font-size: 14px;
+        color: #9ca3af;
+        margin: 0 0 24px 0;
+    }
+    .srv-filter-card {
+        background: #15181e;
+        border: 1px solid #262b35;
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 26px;
+    }
+    .srv-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        align-items: center;
+    }
+    .srv-input,
+    .srv-select {
+        width: 100%;
+        box-sizing: border-box;
+        background: #0d0f12;
+        color: #ffffff;
+        border: 1px solid #2d3340;
+        border-radius: 11px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+    .srv-input:focus,
+    .srv-select:focus {
+        outline: none;
+        border-color: #9ca3af;
+    }
+    .srv-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-srv-light {
+        background: #ffffff;
+        color: #111317;
+        border: none;
+        border-radius: 11px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .btn-srv-light:hover {
+        background: #e5e7eb;
+    }
+    .btn-srv-reset {
+        display: inline-block;
+        background: #0d0f12;
+        color: #d1d5db;
+        border: 1px solid #2e3440;
+        border-radius: 11px;
+        padding: 10px 14px;
+        font-size: 13px;
+        text-decoration: none;
+    }
+    .srv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 18px;
+    }
+    .srv-card {
+        background: #15181e;
+        border: 1px solid #262b35;
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .srv-card:hover {
+        border-color: #3b4354;
+    }
+    .srv-cat-pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #e5e7eb;
+        background: #212630;
+        border: 1px solid #323947;
+        padding: 4px 11px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+    }
+    .srv-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 8px 0;
+    }
+    .srv-desc {
+        font-size: 13px;
+        color: #9ca3af;
+        line-height: 1.55;
+        margin: 0;
+    }
+    .srv-foot {
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid #242933;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .srv-price-label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #9ca3af;
+    }
+    .srv-price-val {
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+    .btn-srv-book {
+        display: inline-block;
+        background: #ffffff;
+        color: #111317;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .btn-srv-book:hover {
+        background: #e5e7eb;
+        color: #111317;
+    }
+    .srv-empty {
+        grid-column: 1 / -1;
+        background: #15181e;
+        border: 1px dashed #323947;
+        border-radius: 16px;
+        padding: 44px 20px;
+        text-align: center;
+        color: #9ca3af;
+        font-size: 14px;
+    }
+</style>
 
-        {{-- Form Pencarian --}}
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
-                <form method="GET" action="{{ route('user.services.index') }}">
-                    <div class="row g-3 align-items-end">
+<div class="dark-srv-wrap">
+    <div class="dark-srv-inner">
+        <span class="dark-badge">Katalog Penitipan &amp; Perawatan</span>
+        <h1 class="dark-title">Daftar Layanan</h1>
+        <p class="dark-subtitle">Pilih paket menginap atau perawatan terbaik sesuai kebutuhan hewan peliharaanmu.</p>
 
-                        <div class="col-md-4">
-                            <label for="q" class="form-label fw-semibold">Cari Layanan</label>
-                            <input
-                                type="text"
-                                name="q"
-                                id="q"
-                                value="{{ request('q') }}"
-                                class="form-control"
-                                placeholder="Cari nama layanan..."
-                            >
-                        </div>
+        <form method="GET" class="srv-filter-card">
+            <div class="srv-filter-grid">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Cari layanan..."
+                    class="srv-input"
+                >
 
-                        <div class="col-md-3">
-                            <label for="category" class="form-label fw-semibold">Kategori Hewan</label>
-                            <select name="category" id="category" class="form-select">
-                                <option value="">Semua Hewan</option>
-                                @foreach ($categories as $c)
-                                    <option value="{{ $c->id }}"
-                                        @selected(request('category') == $c->id)>
-                                        {{ $c->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                <select name="category" class="srv-select">
+                    <option value="">Semua kategori</option>
+                    @foreach ($categoryList as $category)
+                        <option value="{{ $category->id }}" @selected((int) request('category') === (int) $category->id)>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </select>
 
-                        <div class="col-md-3">
-                            <label for="type" class="form-label fw-semibold">Jenis Layanan</label>
-                            <select name="type" id="type" class="form-select">
-                                <option value="">Hotel &amp; Grooming</option>
-                                @foreach (\App\Models\Service::TYPES as $k => $v)
-                                    <option value="{{ $k }}"
-                                        @selected(request('type') == $k)>
-                                        {{ $v }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-2 d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1">
-                                Filter
-                            </button>
-                            <a href="{{ route('user.services.index') }}"
-                               class="btn btn-outline-secondary">
-                                Reset
-                            </a>
-                        </div>
-
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Daftar Layanan --}}
-        <div class="mb-3">
-            <h5 class="fw-semibold mb-1">Daftar Layanan</h5>
-            <p class="text-secondary small mb-0">
-                Layanan yang tersedia untuk hewan peliharaan Anda.
-            </p>
-        </div>
-
-        <div class="row g-3">
-            @forelse ($services as $s)
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
-
-                        {{-- Gambar --}}
-                        @if ($s->image)
-                            <img
-                                src="{{ Storage::url($s->image) }}"
-                                alt="{{ $s->name }}"
-                                class="card-img-top"
-                                style="height: 180px; object-fit: cover;"
-                            >
-                        @else
-                            <div class="bg-light d-flex justify-content-center align-items-center text-secondary"
-                                 style="height: 180px;">
-                                <i class="bi bi-image fs-1"></i>
-                            </div>
+                <div class="srv-filter-actions">
+                    <button type="submit" class="btn-srv-light">Filter</button>
+                    @if (request()->filled('q') || request()->filled('category'))
+                        @if (\Illuminate\Support\Facades\Route::has('user.services.index'))
+                            <a href="{{ route('user.services.index') }}" class="btn-srv-reset">Reset</a>
                         @endif
+                    @endif
+                </div>
+            </div>
+        </form>
 
-                        {{-- Detail --}}
-                        <div class="card-body p-3">
+        <div class="srv-grid">
+            @forelse ($serviceList as $service)
+                <div class="srv-card">
+                    <div>
+                        <span class="srv-cat-pill">{{ $service->category->name ?? 'Layanan' }}</span>
+                        <h2 class="srv-name">{{ $service->name }}</h2>
+                        <p class="srv-desc">{{ \Illuminate\Support\Str::limit($service->description, 120) }}</p>
+                    </div>
 
-                            <div class="mb-2">
-                                <span class="badge bg-primary bg-opacity-10 text-primary">
-                                    {{ $s->category->name }}
-                                </span>
-                                <span class="badge bg-secondary bg-opacity-10 text-secondary">
-                                    {{ $s->type }}
-                                </span>
-                            </div>
-
-                            <h5 class="fw-semibold mb-2">{{ $s->name }}</h5>
-
-                            <p class="text-secondary small mb-3">
-                                {{ $s->description ?: 'Tidak ada deskripsi layanan.' }}
-                            </p>
-
-                            <h5 class="fw-bold mb-3">
-                                Rp {{ number_format($s->price, 0, ',', '.') }}
-                                <small class="text-secondary fw-normal fs-6">
-                                    {{ $s->isHotel() ? '/ hari' : '/ paket' }}
-                                </small>
-                            </h5>
-
-                            <div class="border-top pt-3">
-                                <div class="d-flex justify-content-between">
-                                    <span class="text-secondary small">Sisa kapasitas</span>
-                                    <span class="small fw-semibold {{ $s->remaining_today > 0 ? 'text-success' : 'text-danger' }}">
-                                        {{ $s->remaining_today }} / {{ $s->daily_capacity }}
-                                    </span>
-                                </div>
-                            </div>
-
+                    <div class="srv-foot">
+                        <div>
+                            <span class="srv-price-label">Tarif</span>
+                            <span class="srv-price-val">Rp {{ number_format((float) ($service->price ?? 0), 0, ',', '.') }}</span>
                         </div>
 
-                        {{-- Tombol --}}
-                        <div class="card-footer bg-white border-0 p-3 pt-0">
-                            <a href="{{ route('user.bookings.create', ['service' => $s->id]) }}"
-                               class="btn btn-primary w-100">
-                                Pesan Sekarang
+                        @if (\Illuminate\Support\Facades\Route::has('user.bookings.create'))
+                            <a href="{{ route('user.bookings.create', ['service_id' => $service->id]) }}" class="btn-srv-book">
+                                Pilih Layanan
                             </a>
-                        </div>
-
+                        @endif
                     </div>
                 </div>
             @empty
-                <div class="col-12">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body text-center py-5">
-                            <h6 class="fw-semibold">Layanan Tidak Ditemukan</h6>
-                            <p class="text-secondary small mb-3">
-                                Tidak ada layanan yang sesuai dengan pencarian Anda.
-                            </p>
-                            <a href="{{ route('user.services.index') }}"
-                               class="btn btn-outline-primary btn-sm">
-                                Reset Pencarian
-                            </a>
-                        </div>
-                    </div>
+                <div class="srv-empty">
+                    Layanan belum ditemukan. Coba ubah kata kunci atau pilih kategori lain.
                 </div>
             @endforelse
         </div>
 
-        {{-- Pagination --}}
-        @if ($services->hasPages())
-            <div class="mt-4">
-                {{ $services->links('pagination::bootstrap-5') }}
+        @if (method_exists($serviceList, 'links'))
+            <div style="margin-top: 24px;">
+                {{ $serviceList->links() }}
             </div>
         @endif
-
     </div>
+</div>
 @endsection
