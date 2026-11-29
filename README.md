@@ -1,58 +1,116 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PetCare - Reservasi Pet Hotel & Grooming Hewan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Fitur Utama
 
-## About Laravel
+- Autentikasi manual (login, registrasi, logout) dengan kolom `role` (`admin` / `user`)
+- `RoleMiddleware` (`role:admin`, `role:user`) memisahkan route dan halaman
+- Ownership check: user tidak bisa melihat/mengubah/membatalkan booking milik user lain (HTTP 403)
+- Kalkulasi otomatis di backend (`days`, `total_price`), bukan input user
+- Validasi kapasitas harian dan tanggal, `DB::transaction()` pada create/edit/cancel booking dan proses admin
+- Upload gambar layanan dan kartu vaksin ke `Storage::disk('public')`, file lama otomatis dihapus saat diganti
+- Pencarian, filter, dan `paginate()->withQueryString()` di semua halaman daftar
+- Dashboard statistik dinamis per role (agregasi Eloquent `count()` / `sum()`)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Skema Relasi Tabel
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```
+users (id, name, email, phone, role, password, ...)
+  |-- hasMany --> bookings
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+pet_categories (id, name)
+  |-- hasMany --> services
 
-## Learning Laravel
+services (id, pet_category_id FK, name, type[hotel|grooming], price, daily_capacity, description, image, is_active)
+  |-- belongsTo --> pet_categories
+  |-- hasMany   --> bookings
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+bookings (id, user_id FK, service_id FK, pet_name, start_date, end_date, days, total_price,
+          status[pending|approved|rejected|completed|cancelled], vaccine_card, condition_notes, admin_notes)
+  |-- belongsTo --> users, services
+  |-- hasMany   --> booking_logs
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+booking_logs (id, booking_id FK, changed_by FK users, status, note)   <- riwayat perubahan status
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+| Relasi Eloquent                                                                     | Keterangan                               |
+| ----------------------------------------------------------------------------------- | ---------------------------------------- |
+| `User hasMany Booking`                                                              | satu user punya banyak booking           |
+| `PetCategory hasMany Service`                                                       | satu kategori hewan punya banyak layanan |
+| `Service belongsTo PetCategory`, `Service hasMany Booking`                          |                                          |
+| `Booking belongsTo User`, `Booking belongsTo Service`, `Booking hasMany BookingLog` |                                          |
 
-## Contributing
+## Aturan Bisnis
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **Hotel**: `days = check_out - check_in` (check-out harus setelah check-in), `total = days x tarif harian`.
+  Kandang terpakai pada malam `check_in` sampai sebelum `check_out` (hari check-out tidak dihitung).
+- **Grooming**: `days = 1`, `total = harga paket`. Hanya memilih satu tanggal.
+- **Kapasitas harian**: untuk setiap hari dalam rentang, jumlah booking aktif (`pending` + `approved`) pada layanan yang sama
+  tidak boleh melebihi `daily_capacity`. Dicek saat user membuat/mengedit booking dan saat admin menyetujui.
+- **User** boleh mengedit/membatalkan booking hanya selama status `pending`.
+- **Admin**: `pending -> approved | rejected`, `approved -> completed | rejected`. Menolak wajib memakai catatan admin.
+  Catatan kondisi hewan dapat diperbarui selama masa layanan (status `approved`).
 
-## Code of Conduct
+## Instalasi
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Prasyarat: PHP 8.2+, Composer, MySQL/MariaDB (atau SQLite).
 
-## Security Vulnerabilities
+Folder ini berisi file aplikasi saja (overlay). Buat project Laravel baru, lalu salin isi folder ini ke dalamnya
+dan **timpa** file yang sama:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer create-project laravel/laravel petcare
+# salin isi folder ini ke dalam folder petcare/ (timpa file yang sudah ada)
+cd petcare
+cp .env.example .env
+php artisan key:generate
+```
 
-## License
+Edit `.env` untuk koneksi database (contoh MySQL):
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=petcaree
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Lalu jalankan:
+
+```bash
+composer install
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Buka http://127.0.0.1:8000
+
+> Jika sudah pernah `php artisan migrate`, gunakan `php artisan migrate:fresh --seed` karena
+> migration `users` bawaan Laravel ditimpa (ditambah kolom `role` dan `phone`).
+
+File bawaan yang ditimpa: `bootstrap/app.php` (alias middleware `role`), `routes/web.php`,
+`app/Providers/AppServiceProvider.php` (pagination Bootstrap 5), `app/Models/User.php`,
+`database/seeders/DatabaseSeeder.php`, dan migration `0001_01_01_000000_create_users_table.php`.
+
+## Akun Demo (password semua: `password`)
+
+| Role  | Email           |
+| ----- | --------------- |
+| Admin | admin@gmail.com |
+| User  | baik@gmail.com  |
+| User  | jeni@gmail.com  |
+
+## Struktur Kode
+
+```
+app/Http/Middleware/RoleMiddleware.php
+app/Http/Controllers/AuthController.php, ProfileController.php
+app/Http/Controllers/Admin/{Dashboard,Category,Service,Booking}Controller.php
+app/Http/Controllers/User/{Dashboard,Service,Booking}Controller.php
+app/Models/{User,PetCategory,Service,Booking,BookingLog}.php
+database/migrations/*, database/seeders/DatabaseSeeder.php
+resources/views/{layouts,auth,profile,admin,user}/...
+routes/web.php
+```
