@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
+use App\Models\PetCategory;
 use App\Models\Service;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class ServiceController extends Controller
 
         return view('user.services.index', [
             'services' => $services,
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => PetCategory::orderBy('name')->get(),
         ]);
     }
 }

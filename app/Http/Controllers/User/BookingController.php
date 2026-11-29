@@ -35,7 +35,11 @@ class BookingController extends Controller
 
     public function create()
     {
-        $services = Service::with('category')->where('stock', '>', 0)->orderBy('name')->get();
+        $services = Service::active()
+        ->with('category')
+        ->where('daily_capacity', '>', 0)
+        ->orderBy('name')
+        ->get();
 
         return view('user.bookings.form', compact('services'));
     }

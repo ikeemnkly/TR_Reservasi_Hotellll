@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,11 @@ class Service extends Model
         'pet_category_id', 'name', 'type', 'price', 'daily_capacity',
         'description', 'image', 'is_active',
     ];
+
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('is_active', true);
+    }
 
     protected function casts(): array
     {
