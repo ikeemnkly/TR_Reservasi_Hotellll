@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
         // Akun demo
         User::create(['name' => 'Admin PetCare', 'email' => 'admin@gmail.com', 'phone' => '081234567890', 'role' => 'admin', 'password' => 'password']);
         $budi = User::create(['name' => 'Anak Baik', 'email' => 'baik@gmail.com', 'phone' => '089876543210', 'role' => 'user', 'password' => 'password']);
-        $siti = User::create(['name' => 'Jenifer fer', 'email' => 'jenigmail.com', 'phone' => '083452348976', 'role' => 'user', 'password' => 'password']);
+        $siti = User::create(['name' => 'Jenifer fer', 'email' => 'jeni@gmail.com', 'phone' => '083452348976', 'role' => 'user', 'password' => 'password']);
 
         // Kategori hewan
         $cat = collect(['Kucing', 'Anjing', 'Kelinci', 'Hamster'])
