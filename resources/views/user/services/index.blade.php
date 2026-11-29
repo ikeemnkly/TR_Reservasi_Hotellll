@@ -1,176 +1,96 @@
-
 @extends('layouts.app')
 
 @section('title', 'Katalog Layanan')
 
 @section('content')
-    <div class="container-fluid px-0">
+@php
+    $serviceList = $services ?? collect();
+    $categoryList = $categories ?? collect();
+@endphp
 
-        {{-- Judul Halaman --}}
-        <div class="mb-4">
-            <h1 class="h3 fw-bold text-dark mb-2">Katalog Layanan</h1>
-            <p class="text-secondary mb-0">
-                Lihat dan pilih layanan yang tersedia di PetCare.
-            </p>
-        </div>
-
-        {{-- Form Pencarian --}}
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
-                <form method="GET" action="{{ route('user.services.index') }}">
-                    <div class="row g-3 align-items-end">
-
-                        <div class="col-md-4">
-                            <label for="q" class="form-label fw-semibold">Cari Layanan</label>
-                            <input
-                                type="text"
-                                name="q"
-                                id="q"
-                                value="{{ request('q') }}"
-                                class="form-control"
-                                placeholder="Cari nama layanan..."
-                            >
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="category" class="form-label fw-semibold">Kategori Hewan</label>
-                            <select name="category" id="category" class="form-select">
-                                <option value="">Semua Hewan</option>
-                                @foreach ($categories as $c)
-                                    <option value="{{ $c->id }}"
-                                        @selected(request('category') == $c->id)>
-                                        {{ $c->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="type" class="form-label fw-semibold">Jenis Layanan</label>
-                            <select name="type" id="type" class="form-select">
-                                <option value="">Hotel &amp; Grooming</option>
-                                @foreach (\App\Models\Service::TYPES as $k => $v)
-                                    <option value="{{ $k }}"
-                                        @selected(request('type') == $k)>
-                                        {{ $v }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-2 d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1">
-                                Filter
-                            </button>
-                            <a href="{{ route('user.services.index') }}"
-                               class="btn btn-outline-secondary">
-                                Reset
-                            </a>
-                        </div>
-
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Daftar Layanan --}}
-        <div class="mb-3">
-            <h5 class="fw-semibold mb-1">Daftar Layanan</h5>
-            <p class="text-secondary small mb-0">
-                Layanan yang tersedia untuk hewan peliharaan Anda.
-            </p>
-        </div>
-
-        <div class="row g-3">
-            @forelse ($services as $s)
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm">
-
-                        {{-- Gambar --}}
-                        @if ($s->image)
-                            <img
-                                src="{{ Storage::url($s->image) }}"
-                                alt="{{ $s->name }}"
-                                class="card-img-top"
-                                style="height: 180px; object-fit: cover;"
-                            >
-                        @else
-                            <div class="bg-light d-flex justify-content-center align-items-center text-secondary"
-                                 style="height: 180px;">
-                                <i class="bi bi-image fs-1"></i>
-                            </div>
-                        @endif
-
-                        {{-- Detail --}}
-                        <div class="card-body p-3">
-
-                            <div class="mb-2">
-                                <span class="badge bg-primary bg-opacity-10 text-primary">
-                                    {{ $s->category->name }}
-                                </span>
-                                <span class="badge bg-secondary bg-opacity-10 text-secondary">
-                                    {{ $s->type }}
-                                </span>
-                            </div>
-
-                            <h5 class="fw-semibold mb-2">{{ $s->name }}</h5>
-
-                            <p class="text-secondary small mb-3">
-                                {{ $s->description ?: 'Tidak ada deskripsi layanan.' }}
-                            </p>
-
-                            <h5 class="fw-bold mb-3">
-                                Rp {{ number_format($s->price, 0, ',', '.') }}
-                                <small class="text-secondary fw-normal fs-6">
-                                    {{ $s->isHotel() ? '/ hari' : '/ paket' }}
-                                </small>
-                            </h5>
-
-                            <div class="border-top pt-3">
-                                <div class="d-flex justify-content-between">
-                                    <span class="text-secondary small">Sisa kapasitas</span>
-                                    <span class="small fw-semibold {{ $s->remaining_today > 0 ? 'text-success' : 'text-danger' }}">
-                                        {{ $s->remaining_today }} / {{ $s->daily_capacity }}
-                                    </span>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        {{-- Tombol --}}
-                        <div class="card-footer bg-white border-0 p-3 pt-0">
-                            <a href="{{ route('user.bookings.create', ['service' => $s->id]) }}"
-                               class="btn btn-primary w-100">
-                                Pesan Sekarang
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body text-center py-5">
-                            <h6 class="fw-semibold">Layanan Tidak Ditemukan</h6>
-                            <p class="text-secondary small mb-3">
-                                Tidak ada layanan yang sesuai dengan pencarian Anda.
-                            </p>
-                            <a href="{{ route('user.services.index') }}"
-                               class="btn btn-outline-primary btn-sm">
-                                Reset Pencarian
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            @endforelse
-        </div>
-
-        {{-- Pagination --}}
-        @if ($services->hasPages())
-            <div class="mt-4">
-                {{ $services->links('pagination::bootstrap-5') }}
-            </div>
-        @endif
-
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="h3 fw-bold text-dark mb-1">Katalog Layanan</h1>
+        <p class="text-muted mb-0">Daftar layanan penitipan dan perawatan yang tersedia.</p>
     </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="q" value="{{ request('q') }}"
+                           placeholder="Cari layanan..." class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <select name="category" class="form-select">
+                        <option value="">Semua kategori</option>
+                        @foreach ($categoryList as $category)
+                            <option value="{{ $category->id }}" @selected((int) request('category') === (int) $category->id)>
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-100">Filter</button>
+                    @if ((request('q') !== null && request('q') !== '') || (request('category') !== null && request('category') !== ''))
+                        @if (\Illuminate\Support\Facades\Route::has('user.services.index'))
+                            <a href="{{ route('user.services.index') }}" class="btn btn-outline-secondary">Reset</a>
+                        @endif
+                    @endif
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @forelse ($serviceList as $service)
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge bg-light text-dark border mb-2">
+                                {{ $service->category->name ?? 'Layanan' }}
+                            </span>
+                            <h2 class="h5 fw-bold text-dark mb-2">{{ $service->name }}</h2>
+                            <p class="text-muted small mb-0">
+                                {{ \Illuminate\Support\Str::limit($service->description, 120) }}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 mt-4 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small text-muted">Harga</div>
+                                <div class="fw-bold text-dark">Rp {{ number_format((float) ($service->price ?? 0), 0, ',', '.') }}</div>
+                            </div>
+
+                            @if (\Illuminate\Support\Facades\Route::has('user.bookings.create'))
+                                <a href="{{ route('user.bookings.create', ['service_id' => $service->id]) }}"
+                                   class="btn btn-sm btn-dark">
+                                    Booking
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5 text-muted">
+                        Layanan belum ditemukan.
+                    </div>
+                </div>
+            </div>
+        @endforelse
+    </div>
+
+    @if (method_exists($serviceList, 'links'))
+        <div class="mt-4">
+            {{ $serviceList->links() }}
+        </div>
+    @endif
+</div>
 @endsection

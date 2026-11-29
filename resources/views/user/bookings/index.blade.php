@@ -1,84 +1,131 @@
 @extends('layouts.app')
 
+@section('title', 'Reservasi Saya')
+
 @section('content')
-<div class="max-w-6xl mx-auto p-6 space-y-6">
-    <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold">Riwayat Reservasi Saya</h1>
-        <a href="{{ route('user.bookings.create') }}" class="px-4 py-2 bg-sky-600 text-white rounded">
-            + Reservasi Baru
-        </a>
+@php
+    $items = $bookings ?? collect();
+@endphp
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Reservasi Saya</h1>
+            <p class="text-muted mb-0">Daftar reservasi penitipan dan perawatan hewan yang telah kamu ajukan.</p>
+        </div>
+
+        @if (\Illuminate\Support\Facades\Route::has('user.bookings.create'))
+            <a href="{{ route('user.bookings.create') }}" class="btn btn-dark px-3 py-2">
+                + Buat Reservasi
+            </a>
+        @endif
     </div>
 
-    @if(session('success'))
-        <div class="p-3 rounded bg-green-100 text-green-800">{{ session('success') }}</div>
-    @endif
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="h6 fw-bold text-dark mb-0">Riwayat Booking</h2>
+                <small class="text-muted">Pantau status dan jadwal reservasi peliharaanmu.</small>
+            </div>
+        </div>
 
-    <form method="GET" action="{{ route('user.bookings.index') }}" class="flex flex-wrap gap-3">
-        <input
-            type="text"
-            name="search"
-            value="{{ request('search') }}"
-            placeholder="Cari nama anabul atau layanan..."
-            class="border rounded px-3 py-2"
-        >
-        <select name="status" class="border rounded px-3 py-2">
-            <option value="">Semua Status</option>
-            @foreach(\App\Models\Booking::STATUSES as $status)
-                <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
-            @endforeach
-        </select>
-        <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded">Filter</button>
-    </form>
-
-    <div class="overflow-x-auto border rounded bg-white">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="border-b bg-gray-50">
-                    <th class="p-3">Anabul</th>
-                    <th class="p-3">Layanan/Kamar</th>
-                    <th class="p-3">Tanggal</th>
-                    <th class="p-3">Durasi</th>
-                    <th class="p-3">Total</th>
-                    <th class="p-3">Status</th>
-                    <th class="p-3">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($bookings as $booking)
-                    <tr class="border-b">
-                        <td class="p-3">{{ $booking->pet_name }}</td>
-                        <td class="p-3">{{ $booking->service->name ?? '-' }}</td>
-                        <td class="p-3">{{ $booking->start_date->format('d/m/Y') }} - {{ $booking->end_date->format('d/m/Y') }}</td>
-                        <td class="p-3">{{ $booking->days }} hari</td>
-                        <td class="p-3">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
-                        <td class="p-3 uppercase text-xs font-semibold">{{ $booking->status }}</td>
-                        <td class="p-3 flex items-center gap-2">
-                            <a href="{{ route('user.bookings.show', $booking) }}" class="text-sky-600 underline">Detail</a>
-                            @if($booking->status === 'pending')
-                                <a href="{{ route('user.bookings.edit', $booking) }}" class="text-amber-600 underline">Edit</a>
-                                <form
-                                    method="POST"
-                                    action="{{ route('user.bookings.cancel', $booking) }}"
-                                    onsubmit="return confirm('Yakin ingin membatalkan reservasi ini?')"
-                                >
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="text-red-600 underline">Batalkan</button>
-                                </form>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-muted small text-uppercase">
                     <tr>
-                        <td colspan="7" class="p-4 text-center text-gray-500">Tidak ada reservasi ditemukan.</td>
+                        <th class="ps-4">No.</th>
+                        <th>Hewan</th>
+                        <th>Layanan</th>
+                        <th>Jadwal</th>
+                        <th>Total Biaya</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Aksi</th>
                     </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @forelse ($items as $index => $booking)
+                        @php
+                            $status = strtolower((string) ($booking->status ?? 'pending'));
+                            $checkIn = $booking->check_in_date ?? ($booking->start_date ?? '-');
+                            $checkOut = $booking->check_out_date ?? ($booking->end_date ?? null);
+                            $total = (float) ($booking->total_price ?? ($booking->price ?? 0));
+                            $rowNumber = method_exists($items, 'firstItem') ? $items->firstItem() + $index : $loop->iteration;
+                        @endphp
+                        <tr>
+                            <td class="ps-4 text-muted">{{ $rowNumber }}</td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ $booking->pet_name ?? ($booking->animal_name ?? 'Hewan') }}</div>
+                                @if (!empty($booking->pet_type))
+                                    <div class="small text-muted">{{ $booking->pet_type }}</div>
+                                @endif
+                            </td>
+                            <td class="text-dark">{{ $booking->service->name ?? ($booking->service_name ?? 'Layanan') }}</td>
+                            <td class="text-muted small">
+                                {{ $checkIn }}
+                                @if (!empty($checkOut))
+                                    <span>s/d</span> {{ $checkOut }}
+                                @endif
+                            </td>
+                            <td class="fw-semibold text-dark">Rp {{ number_format($total, 0, ',', '.') }}</td>
+                            <td>
+                                @if (in_array($status, ['approved', 'confirmed', 'active', 'checked_in', 'completed', 'done']))
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                        {{ ucfirst(str_replace('_', ' ', $status)) }}
+                                    </span>
+                                @elseif (in_array($status, ['cancelled', 'canceled', 'rejected']))
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                        {{ ucfirst($status) }}
+                                    </span>
+                                @else
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                        {{ ucfirst($status) }}
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    @if (\Illuminate\Support\Facades\Route::has('user.bookings.show'))
+                                        <a href="{{ route('user.bookings.show', $booking) }}" class="btn btn-sm btn-outline-secondary">
+                                            Detail
+                                        </a>
+                                    @endif
 
-    <div>
-        {{ $bookings->links() }}
+                                    @if (\Illuminate\Support\Facades\Route::has('user.bookings.edit'))
+                                        <a href="{{ route('user.bookings.edit', $booking) }}" class="btn btn-sm btn-outline-dark">
+                                            Edit
+                                        </a>
+                                    @endif
+
+                                    @if (\Illuminate\Support\Facades\Route::has('user.bookings.destroy'))
+                                        <form method="POST" action="{{ route('user.bookings.destroy', $booking) }}"
+                                              onsubmit="return confirm('Yakin ingin membatalkan atau menghapus reservasi ini?');"
+                                              class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Batal
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                Belum ada data reservasi yang tercatat.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if (method_exists($items, 'links'))
+            <div class="card-footer bg-white border-top py-3">
+                {{ $items->links() }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection

@@ -23,8 +23,8 @@ class BookingController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('booking_code', 'like', "%{$search}%")
-                    ->orWhere('pet_name', 'like', "%{$search}%")
+                // UBAH BAGIAN INI (hapus pencarian booking_code):
+                $q->where('pet_name', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($u) use ($search) {
                         $u->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
@@ -82,5 +82,4 @@ class BookingController extends Controller
         return redirect()->route('admin.bookings.index')
             ->with('success', 'Data reservasi berhasil dihapus.');
     }
-
 }

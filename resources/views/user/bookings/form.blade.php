@@ -1,104 +1,112 @@
 @extends('layouts.app')
 
 @php
-    $isEdit = isset($booking);
+    $isEdit = isset($booking) && $booking;
+    $availableServices = $services ?? collect();
+    $selectedServiceId = old('service_id', $booking->service_id ?? request('service_id'));
 @endphp
 
+@section('title', $isEdit ? 'Edit Reservasi' : 'Buat Reservasi')
+
 @section('content')
-<div class="max-w-3xl mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-4">{{ $isEdit ? 'Edit Reservasi' : 'Buat Reservasi Pet Hotel' }}</h1>
-
-    @if($errors->any())
-        <div class="mb-4 p-3 rounded bg-red-100 text-red-800">
-            <ul class="list-disc pl-5">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form
-        method="POST"
-        action="{{ $isEdit ? route('user.bookings.update', $booking) : route('user.bookings.store') }}"
-        enctype="multipart/form-data"
-        class="space-y-4 border rounded p-6 bg-white"
-    >
-        @csrf
-        @if($isEdit)
-            @method('PUT')
-        @endif
-
-        <div>
-            <label class="block font-medium mb-1">Layanan / Kamar</label>
-            <select name="service_id" class="w-full border rounded px-3 py-2" required>
-                <option value="">-- Pilih Layanan / Kamar --</option>
-                @foreach($services as $service)
-                    <option
-                        value="{{ $service->id }}"
-                        @selected(old('service_id', $booking->service_id ?? '') == $service->id)
-                    >
-                        {{ $service->name }} — Rp {{ number_format($service->price, 0, ',', '.') }}/hari (Stok: {{ $service->stock }})
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
-            <label class="block font-medium mb-1">Nama Hewan Peliharaan</label>
-            <input
-                type="text"
-                name="pet_name"
-                value="{{ old('pet_name', $booking->pet_name ?? '') }}"
-                class="w-full border rounded px-3 py-2"
-                required
-            >
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="block font-medium mb-1">Tanggal Check-in</label>
-                <input
-                    type="date"
-                    name="start_date"
-                    value="{{ old('start_date', isset($booking) ? $booking->start_date->format('Y-m-d') : '') }}"
-                    class="w-full border rounded px-3 py-2"
-                    required
-                >
-            </div>
-            <div>
-                <label class="block font-medium mb-1">Tanggal Check-out</label>
-                <input
-                    type="date"
-                    name="end_date"
-                    value="{{ old('end_date', isset($booking) ? $booking->end_date->format('Y-m-d') : '') }}"
-                    class="w-full border rounded px-3 py-2"
-                    required
-                >
-            </div>
-        </div>
-
-        <div>
-            <label class="block font-medium mb-1">Kartu Vaksin / Dokumen (JPG, PNG, PDF maks 2MB)</label>
-            <input type="file" name="vaccine_card" accept=".jpg,.jpeg,.png,.pdf" class="w-full border rounded px-3 py-2">
-            @if($isEdit && $booking->vaccine_card)
-                <p class="text-sm text-gray-500 mt-1">
-                    File saat ini: <a href="{{ asset('storage/' . $booking->vaccine_card) }}" target="_blank" class="underline">Lihat File</a>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h1 class="h3 fw-bold text-dark mb-1">
+                    {{ $isEdit ? 'Edit Reservasi' : 'Buat Reservasi' }}
+                </h1>
+                <p class="text-muted mb-0">
+                    Lengkapi data hewan peliharaan dan jadwal reservasi yang diinginkan.
                 </p>
+            </div>
+
+            @if ($errors->any())
+                <div class="alert alert-danger border-0 shadow-sm mb-4">
+                    <div class="fw-semibold mb-1">Periksa kembali isian berikut:</div>
+                    <ul class="mb-0 ps-3 small">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
-        </div>
 
-        <div>
-            <label class="block font-medium mb-1">Catatan Kondisi Hewan</label>
-            <textarea name="condition_notes" rows="3" class="w-full border rounded px-3 py-2">{{ old('condition_notes', $booking->condition_notes ?? '') }}</textarea>
-        </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST"
+                          action="{{ $isEdit ? route('user.bookings.update', $booking) : route('user.bookings.store') }}"
+                          enctype="multipart/form-data">
+                        @csrf
+                        @if ($isEdit)
+                            @method('PUT')
+                        @endif
 
-        <div class="flex justify-end gap-3">
-            <a href="{{ route('user.bookings.index') }}" class="px-4 py-2 border rounded">Kembali</a>
-            <button type="submit" class="px-4 py-2 bg-sky-600 text-white rounded">
-                {{ $isEdit ? 'Simpan Perubahan' : 'Kirim Reservasi' }}
-            </button>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="pet_name" class="form-label fw-medium">Nama Hewan</label>
+                                <input id="pet_name" type="text" name="pet_name"
+                                       value="{{ old('pet_name', $booking->pet_name ?? '') }}"
+                                       placeholder="Contoh: Mimi" required class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="pet_type" class="form-label fw-medium">Jenis Hewan</label>
+                                <input id="pet_type" type="text" name="pet_type"
+                                       value="{{ old('pet_type', $booking->pet_type ?? '') }}"
+                                       placeholder="Contoh: Kucing / Anjing" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="service_id" class="form-label fw-medium">Layanan</label>
+                            <select id="service_id" name="service_id" required class="form-select">
+                                <option value="">-- Pilih layanan --</option>
+                                @foreach ($availableServices as $service)
+                                    <option value="{{ $service->id }}" @selected((string) $selectedServiceId === (string) $service->id)>
+                                        {{ $service->name }} — Rp {{ number_format($service->price, 0, ',', '.') }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="check_in_date" class="form-label fw-medium">Tanggal Check-in</label>
+                                <input id="check_in_date" type="date" name="check_in_date"
+                                       value="{{ old('check_in_date', $booking->check_in_date ?? '') }}"
+                                       required class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="check_out_date" class="form-label fw-medium">Tanggal Check-out</label>
+                                <input id="check_out_date" type="date" name="check_out_date"
+                                       value="{{ old('check_out_date', $booking->check_out_date ?? '') }}"
+                                       class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="notes" class="form-label fw-medium">Catatan Tambahan</label>
+                            <textarea id="notes" name="notes" rows="3"
+                                      placeholder="Catatan alergi, pakan khusus, atau kebutuhan lain..."
+                                      class="form-control">{{ old('notes', $booking->notes ?? '') }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            @if (\Illuminate\Support\Facades\Route::has('user.bookings.index'))
+                                <a href="{{ route('user.bookings.index') }}" class="btn btn-outline-secondary px-3">
+                                    Kembali
+                                </a>
+                            @endif
+                            <button type="submit" class="btn btn-dark px-4">
+                                {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Reservasi' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-    </form>
+    </div>
 </div>
 @endsection
