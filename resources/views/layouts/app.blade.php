@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark {{ auth()->check() && auth()->user()->isAdmin() ? 'bg-dark' : 'bg-primary' }}">
+<nav class="navbar navbar-expand-lg navbar-dark {{ auth()->check() && auth()->user()->isAdmin() ? 'bg-dark' : 'bg-dark' }}">
     <div class="container">
         <a class="navbar-brand" href="{{ url('/') }}"><i class="bi bi-heart-fill me-1"></i>PetCare</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
