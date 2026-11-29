@@ -26,6 +26,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::match(['put', 'patch'], '/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
 // ADMIN
@@ -33,7 +35,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::resource('categories', Admin\CategoryController::class)->except('show');
     Route::resource('services', Admin\ServiceController::class)->except('show');
-    Route::resource('bookings', Admin\BookingController::class)->only(['index', 'show', 'update']);
+    Route::resource('bookings', Admin\BookingController::class)->only(['index', 'show', 'update', 'destroy']);
 });
 
 // USER

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
+use App\Models\PetCategory;
 use App\Models\Service;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +22,7 @@ class ServiceController extends Controller
 
         return view('admin.services.index', [
             'services' => $services,
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => PetCategory::orderBy('name')->get(),
         ]);
     }
 
@@ -30,7 +30,7 @@ class ServiceController extends Controller
     {
         return view('admin.services.form', [
             'service' => new Service(['is_active' => true]),
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => PetCategory::orderBy('name')->get(),
         ]);
     }
 
@@ -47,7 +47,7 @@ class ServiceController extends Controller
     {
         return view('admin.services.form', [
             'service' => $service,
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => PetCategory::orderBy('name')->get(),
         ]);
     }
 

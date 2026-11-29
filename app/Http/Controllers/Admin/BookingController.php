@@ -77,13 +77,10 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking)
     {
-        DB::transaction(function () use ($booking) {
-            $booking->logs()->delete();
-            $booking->delete();
-        });
+        $booking->delete();
 
-        return redirect()
-            ->route('admin.bookings.index')
+        return redirect()->route('admin.bookings.index')
             ->with('success', 'Data reservasi berhasil dihapus.');
     }
+
 }

@@ -103,9 +103,9 @@
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white fw-semibold">Ubah Status Reservasi</div>
                 <div class="card-body">
-                    <form action="{{ route('admin.bookings.update-status', $booking) }}" method="POST">
+                    <form action="{{ route('admin.bookings.update', $booking) }}" method="POST">
                         @csrf
-                        @method('PATCH')
+                        @method('PUT')
 
                         <div class="mb-3">
                             <label for="status" class="form-label">Status Baru</label>

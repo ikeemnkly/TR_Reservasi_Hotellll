@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
+use App\Models\PetCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ class CategoryController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::withCount('services')
+        $categories = PetCategory::withCount('services')
             ->latest()
             ->paginate(10);
 
@@ -23,7 +23,7 @@ class CategoryController extends Controller
 
     public function create(): View
     {
-        return view('admin.categories.form', ['category' => new Category]);
+        return view('admin.categories.form', ['category' => new PetCategory]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -31,19 +31,19 @@ class CategoryController extends Controller
         $data = $this->validated($request);
         $data['slug'] = $this->makeSlug($data['name']);
 
-        Category::create($data);
+        PetCategory::create($data);
 
         return redirect()
             ->route('admin.categories.index')
             ->with('success', 'Kategori berhasil ditambahkan.');
     }
 
-    public function edit(Category $category): View
+    public function edit(PetCategory $category): View
     {
         return view('admin.categories.form', compact('category'));
     }
 
-    public function update(Request $request, Category $category): RedirectResponse
+    public function update(Request $request, PetCategory $category): RedirectResponse
     {
         $data = $this->validated($request, $category);
 
@@ -58,7 +58,7 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil diperbarui.');
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(PetCategory $category): RedirectResponse
     {
         if ($category->services()->exists()) {
             return redirect()
@@ -73,7 +73,7 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil dihapus.');
     }
 
-    private function validated(Request $request, ?Category $category = null): array
+    private function validated(Request $request, ?PetCategory $category = null): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category)],
@@ -81,11 +81,11 @@ class CategoryController extends Controller
         ]);
     }
 
-    private function makeSlug(string $name, ?Category $ignore = null): string
+    private function makeSlug(string $name, ?PetCategory $ignore = null): string
     {
         $slug = Str::slug($name);
 
-        $exists = Category::where('slug', $slug)
+        $exists = PetCategory::where('slug', $slug)
             ->when($ignore, fn ($q) => $q->whereKeyNot($ignore->getKey()))
             ->exists();
 
