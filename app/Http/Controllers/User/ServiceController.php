@@ -15,7 +15,7 @@ class ServiceController extends Controller
         $services = Service::active()
             ->with('category')
             ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%'.$request->string('q').'%'))
-            ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->integer('category')))
+            ->when($request->filled('category'), fn ($q) => $q->where('pet_category_id', $request->integer('category')))
             ->latest()
             ->paginate(9)
             ->withQueryString();
