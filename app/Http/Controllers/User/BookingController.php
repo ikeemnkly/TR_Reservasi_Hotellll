@@ -36,10 +36,9 @@ class BookingController extends Controller
     public function create()
     {
         $services = Service::active()
-        ->with('category')
-        ->where('daily_capacity', '>', 0)
-        ->orderBy('name')
-        ->get();
+            ->with('category')
+            ->orderBy('name')
+            ->get();
 
         return view('user.bookings.form', compact('services'));
     }
@@ -50,14 +49,13 @@ class BookingController extends Controller
             'service_id' => ['required', 'exists:services,id'],
             'pet_name' => ['required', 'string', 'max:100'],
             'start_date' => ['required', 'date', 'after_or_equal:today'],
-            'end_date' => ['required', 'date', 'after:start_date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'vaccine_card' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'condition_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $startDate = Carbon::parse($validated['start_date'])->startOfDay();
         $endDate = Carbon::parse($validated['end_date'])->startOfDay();
-        $days = max(1, $startDate->diffInDays($endDate));
 
         $vaccinePath = null;
         if ($request->hasFile('vaccine_card')) {
@@ -65,24 +63,25 @@ class BookingController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($request, $validated, $startDate, $endDate, $days, $vaccinePath) {
+            DB::transaction(function () use ($request, $validated, $startDate, $endDate, $vaccinePath) {
                 $service = Service::lockForUpdate()->findOrFail($validated['service_id']);
 
-                if ($service->stock <= 0) {
-                    throw new \RuntimeException('Stok layanan/kamar pet hotel sedang habis.');
+                if ($service->daily_capacity <= 0) {
+                    throw new \RuntimeException('Kapasitas layanan/kamar pet hotel sedang tidak tersedia.');
                 }
 
                 // Cek jumlah booking aktif pada rentang tanggal yang beririsan
                 $overlappingCount = Booking::where('service_id', $service->id)
                     ->whereIn('status', ['pending', 'approved'])
-                    ->where('start_date', '<', $endDate->toDateString())
-                    ->where('end_date', '>', $startDate->toDateString())
+                    ->where('start_date', '<=', $endDate->toDateString())
+                    ->where('end_date', '>=', $startDate->toDateString())
                     ->count();
 
-                if ($overlappingCount >= $service->stock) {
-                    throw new \RuntimeException('Kuota/kamar penuh pada rentang tanggal yang dipilih.');
+                if ($overlappingCount >= $service->daily_capacity) {
+                    throw new \RuntimeException('Kapasitas kandang/layanan harian sudah penuh pada tanggal tersebut.');
                 }
 
+                $days = $service->type === 'grooming' ? 1 : max(1, $startDate->diffInDays($endDate));
                 $totalPrice = $days * (float) $service->price;
 
                 $booking = Booking::create([
@@ -100,10 +99,10 @@ class BookingController extends Controller
 
                 if (method_exists($booking, 'logs')) {
                     $booking->logs()->create([
-                        'actor_id' => $request->user()->id,
-                        'action' => 'created',
-                        'notes' => 'Booking dibuat oleh user dengan status pending.',
-                    ]);
+    'changed_by' => $request->user()->id,
+    'status' => 'pending',
+    'note' => 'Booking dibuat oleh user.',
+]);
                 }
             });
         } catch (\RuntimeException $e) {
@@ -145,14 +144,13 @@ class BookingController extends Controller
             'service_id' => ['required', 'exists:services,id'],
             'pet_name' => ['required', 'string', 'max:100'],
             'start_date' => ['required', 'date', 'after_or_equal:today'],
-            'end_date' => ['required', 'date', 'after:start_date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'vaccine_card' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
             'condition_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $startDate = Carbon::parse($validated['start_date'])->startOfDay();
         $endDate = Carbon::parse($validated['end_date'])->startOfDay();
-        $days = max(1, $startDate->diffInDays($endDate));
 
         $newVaccinePath = null;
         if ($request->hasFile('vaccine_card')) {
@@ -160,25 +158,26 @@ class BookingController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($request, $booking, $validated, $startDate, $endDate, $days, $newVaccinePath) {
+            DB::transaction(function () use ($request, $booking, $validated, $startDate, $endDate, $newVaccinePath) {
                 $service = Service::lockForUpdate()->findOrFail($validated['service_id']);
 
-                if ($service->stock <= 0) {
-                    throw new \RuntimeException('Stok layanan/kamar pet hotel sedang habis.');
+                if ($service->daily_capacity <= 0) {
+                    throw new \RuntimeException('Kapasitas layanan/kamar pet hotel sedang tidak tersedia.');
                 }
 
                 $overlappingCount = Booking::where('service_id', $service->id)
                     ->where('id', '!=', $booking->id)
                     ->whereIn('status', ['pending', 'approved'])
-                    ->where('start_date', '<', $endDate->toDateString())
-                    ->where('end_date', '>', $startDate->toDateString())
+                    ->where('start_date', '<=', $endDate->toDateString())
+                    ->where('end_date', '>=', $startDate->toDateString())
                     ->count();
 
-                if ($overlappingCount >= $service->stock) {
-                    throw new \RuntimeException('Kuota/kamar penuh pada rentang tanggal yang dipilih.');
+                if ($overlappingCount >= $service->daily_capacity) {
+                    throw new \RuntimeException('Kapasitas kandang/layanan harian sudah penuh pada tanggal tersebut.');
                 }
 
                 $oldVaccinePath = $booking->vaccine_card;
+                $days = $service->type === 'grooming' ? 1 : max(1, $startDate->diffInDays($endDate));
                 $totalPrice = $days * (float) $service->price;
 
                 $booking->update([
@@ -198,10 +197,10 @@ class BookingController extends Controller
 
                 if (method_exists($booking, 'logs')) {
                     $booking->logs()->create([
-                        'actor_id' => $request->user()->id,
-                        'action' => 'updated',
-                        'notes' => 'Data booking diperbarui oleh user saat status pending.',
-                    ]);
+    'changed_by' => $request->user()->id,
+    'status' => $booking->status,
+    'note' => 'Booking diperbarui oleh user.',
+]);
                 }
             });
         } catch (\RuntimeException $e) {
@@ -213,27 +212,5 @@ class BookingController extends Controller
         }
 
         return redirect()->route('user.bookings.index')->with('success', 'Reservasi berhasil diperbarui.');
-    }
-
-    public function cancel(Booking $booking)
-    {
-        abort_if($booking->user_id !== auth()->id(), 403);
-        abort_if($booking->status !== 'pending', 403, 'Hanya reservasi berstatus pending yang dapat dibatalkan.');
-
-        DB::transaction(function () use ($booking) {
-            $booking->update([
-                'status' => 'cancelled',
-            ]);
-
-            if (method_exists($booking, 'logs')) {
-                $booking->logs()->create([
-                    'actor_id' => auth()->id(),
-                    'action' => 'cancelled',
-                    'notes' => 'Reservasi dibatalkan oleh user.',
-                ]);
-            }
-        });
-
-        return redirect()->route('user.bookings.index')->with('success', 'Reservasi berhasil dibatalkan.');
     }
 }

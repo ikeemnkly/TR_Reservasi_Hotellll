@@ -15,7 +15,7 @@ class ServiceController extends Controller
     {
         $services = Service::with('category')
             ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%'.$request->string('q').'%'))
-            ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->integer('category')))
+            ->when($request->filled('category'), fn ($q) => $q->where('pet_category_id', $request->integer('category')))
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -69,19 +69,23 @@ class ServiceController extends Controller
             ->with('success', 'Layanan berhasil dihapus.');
     }
 
-    private function validated(Request $request): array
-    {
-        $data = $request->validate([
-            'category_id' => ['required', 'exists:categories,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'price' => ['required', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        private function validated(Request $request): array 
+{
+    $data = $request->validate([
+        'pet_category_id' => ['required', 'exists:pet_categories,id'],
+        'name' => ['required', 'string', 'max:255'],
+        'type' => ['required', 'in:hotel,grooming'],
+        'description' => ['nullable', 'string', 'max:2000'],
+        'price' => ['required', 'integer', 'min:0'],
+        'daily_capacity' => ['required', 'integer', 'min:1'],
+        'is_active' => ['nullable', 'boolean'],
+    ]);
 
-        // Checkbox yang tidak dicentang tidak dikirim browser.
-        $data['is_active'] = $request->boolean('is_active');
+    $data['is_active'] = $request->boolean('is_active');
 
-        return $data;
-    }
+    return $data;
+}
+
+
+
 }

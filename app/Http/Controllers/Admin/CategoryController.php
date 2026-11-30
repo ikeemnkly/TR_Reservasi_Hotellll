@@ -7,7 +7,6 @@ use App\Models\PetCategory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
@@ -29,7 +28,6 @@ class CategoryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
-        $data['slug'] = $this->makeSlug($data['name']);
 
         PetCategory::create($data);
 
@@ -46,10 +44,6 @@ class CategoryController extends Controller
     public function update(Request $request, PetCategory $category): RedirectResponse
     {
         $data = $this->validated($request, $category);
-
-        if ($data['name'] !== $category->name) {
-            $data['slug'] = $this->makeSlug($data['name'], $category);
-        }
 
         $category->update($data);
 
@@ -76,19 +70,7 @@ class CategoryController extends Controller
     private function validated(Request $request, ?PetCategory $category = null): array
     {
         return $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category)],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'name' => ['required', 'string', 'max:255', Rule::unique('pet_categories', 'name')->ignore($category)],
         ]);
-    }
-
-    private function makeSlug(string $name, ?PetCategory $ignore = null): string
-    {
-        $slug = Str::slug($name);
-
-        $exists = PetCategory::where('slug', $slug)
-            ->when($ignore, fn ($q) => $q->whereKeyNot($ignore->getKey()))
-            ->exists();
-
-        return $exists ? $slug.'-'.Str::lower(Str::random(4)) : $slug;
     }
 }

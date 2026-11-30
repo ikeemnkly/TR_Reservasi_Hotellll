@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @php($isEdit = $service->exists)
@@ -14,7 +13,7 @@
                 {{ $isEdit ? 'Edit Layanan' : 'Tambah Layanan' }}
             </h1>
             <p class="text-secondary mb-0">
-                {{ $isEdit ? 'Ubah informasi layanan PetCare.' : 'Masukkan informasi layanan baru.' }}
+                {{ $isEdit ? 'Ubah informasi dan stok kapasitas layanan PetCare.' : 'Masukkan informasi layanan baru.' }}
             </p>
         </div>
 
@@ -33,24 +32,24 @@
 
                     {{-- Kategori --}}
                     <div class="mb-3">
-                        <label for="category_id" class="form-label fw-semibold">
-                            Kategori
+                        <label for="pet_category_id" class="form-label fw-semibold">
+                            Kategori Hewan
                         </label>
 
-                        <select id="category_id" name="category_id"
-                                class="form-select @error('category_id') is-invalid @enderror"
+                        <select id="pet_category_id" name="pet_category_id"
+                                class="form-select @error('pet_category_id') is-invalid @enderror"
                                 required>
                             <option value="">Pilih kategori</option>
 
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}"
-                                    @selected((int) old('category_id', $service->category_id) === $category->id)>
+                                    @selected((int) old('pet_category_id', $service->pet_category_id) === $category->id)>
                                     {{ $category->name }}
                                 </option>
                             @endforeach
                         </select>
 
-                        @error('category_id')
+                        @error('pet_category_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -71,6 +70,64 @@
                         @enderror
                     </div>
 
+                    {{-- Tipe Layanan --}}
+                    <div class="mb-3">
+                        <label for="type" class="form-label fw-semibold">
+                            Tipe Layanan
+                        </label>
+
+                        <select id="type" name="type"
+                                class="form-select @error('type') is-invalid @enderror"
+                                required>
+                            <option value="">Pilih tipe layanan</option>
+                            <option value="hotel" @selected(old('type', $service->type) === 'hotel')>
+                                Pet Hotel (Tarif per Hari)
+                            </option>
+                            <option value="grooming" @selected(old('type', $service->type) === 'grooming')>
+                                Grooming (Paket)
+                            </option>
+                        </select>
+
+                        @error('type')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- Harga & Stok Kapasitas Harian --}}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label fw-semibold">
+                                Harga (Rp)
+                            </label>
+
+                            <input type="number" id="price" name="price"
+                                   min="0" step="1"
+                                   value="{{ old('price', $service->price) }}"
+                                   class="form-control @error('price') is-invalid @enderror"
+                                   required>
+
+                            @error('price')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="daily_capacity" class="form-label fw-semibold">
+                                Stok Kapasitas Harian (Kandang/Slot)
+                            </label>
+
+                            <input type="number" id="daily_capacity" name="daily_capacity"
+                                   min="0" step="1"
+                                   value="{{ old('daily_capacity', $service->daily_capacity ?? 5) }}"
+                                   class="form-control @error('daily_capacity') is-invalid @enderror"
+                                   required>
+
+                            @error('daily_capacity')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
                     {{-- Deskripsi --}}
                     <div class="mb-3">
                         <label for="description" class="form-label fw-semibold">
@@ -81,23 +138,6 @@
                                   class="form-control @error('description') is-invalid @enderror">{{ old('description', $service->description) }}</textarea>
 
                         @error('description')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- Harga --}}
-                    <div class="mb-3">
-                        <label for="price" class="form-label fw-semibold">
-                            Harga (Rp)
-                        </label>
-
-                        <input type="number" id="price" name="price"
-                               min="0" step="1"
-                               value="{{ old('price', $service->price) }}"
-                               class="form-control @error('price') is-invalid @enderror"
-                               required>
-
-                        @error('price')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>

@@ -52,7 +52,7 @@
                         <tr>
                             <th class="ps-4 py-3">No.</th>
                             <th class="py-3">Nama Kategori</th>
-                            <th class="py-3">Slug</th>
+                            <th class="py-3"></th>
                             <th class="py-3 text-center">Jumlah Layanan</th>
                             <th class="pe-4 py-3 text-end">Aksi</th>
                         </tr>
